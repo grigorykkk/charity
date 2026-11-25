@@ -1,0 +1,12 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-3 px-3">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold text-success" href="{% url 'homepage:index' %}">БлагоТвори</a>
+    <div class="navbar-nav">
+      <a class="nav-link" href="{% url 'homepage:index' %}">Главная</a>
+      <a class="nav-link" href="{% url 'events:list' %}">Мероприятия</a>
+      <a class="nav-link" href="{% url 'events:create' %}">+ Создать акцию</a>
+      <a class="nav-link" href="{% url 'registrations:registrations' %}">Регистрации</a>
+      <a class="nav-link" href="{% url 'registrations:statistics' %}">Статистика</a>
+    </div>
+  </div>
+</nav>

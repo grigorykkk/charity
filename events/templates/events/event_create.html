@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Создать акцию — БлагоТвори{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 p-4 max-w-600 mx-auto">
+    <div class="card-body">
+        <h2 class="card-title text-success mb-4">Создать благотворительное мероприятие</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-success btn-lg w-100">Сохранить акцию</button>
+        </form>
+        <a href="{% url 'events:list' %}" class="btn btn-link text-secondary mt-3 d-block text-center">&larr; Отмена и возврат к списку</a>
+    </div>
+</div>
+{% endblock %}

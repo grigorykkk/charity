@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "event_id": 1,
+    "user_id": 1,
+    "registration_date": "2026-05-01",
+    "is_cancelled": 0
+  },
+  {
+    "id": 2,
+    "event_id": 2,
+    "user_id": 2,
+    "registration_date": "2026-05-02",
+    "is_cancelled": 0
+  },
+  {
+    "id": 3,
+    "event_id": 1,
+    "user_id": 3,
+    "registration_date": "2026-05-03",
+    "is_cancelled": 1
+  }
+]

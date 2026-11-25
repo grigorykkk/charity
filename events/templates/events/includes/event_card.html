@@ -1,0 +1,9 @@
+<article class="card event-card mb-3 shadow-sm border-0 bg-white p-3 rounded-3">
+    <div class="card-body">
+        <h3 class="card-title text-primary">{{ event.title }}</h3>
+        <p class="card-text text-secondary mb-1"><strong>Организация:</strong> {{ event.organization.name }}</p>
+        <p class="card-text text-secondary mb-1"><strong>Дата:</strong> {{ event.event_date }}</p>
+        <p class="card-text text-secondary mb-3"><strong>Локация:</strong> {{ event.location }}</p>
+        <a href="{{ event.get_absolute_url }}" class="btn btn-outline-primary">Подробнее</a>
+    </div>
+</article>

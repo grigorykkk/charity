@@ -1,0 +1,3 @@
+<span class="badge {% if reg.status == 'active' %}bg-success{% elif reg.status == 'cancelled' %}bg-secondary{% else %}bg-primary{% endif %}">
+    {{ reg.get_status_display }}
+</span>

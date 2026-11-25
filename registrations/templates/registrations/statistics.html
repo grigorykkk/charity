@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Статистика — БлагоТвори{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Статистика регистраций и мероприятий</h1>
+
+<div class="alert alert-light border shadow-sm p-3 mb-4">
+    <p class="fs-5 mb-1"><strong>Всего активных регистраций:</strong> {{ counts.active }}</p>
+    <p class="mb-1">Отменённых: {{ counts.cancelled }} · Завершённых: {{ counts.completed }}</p>
+    <p class="mb-0 text-muted">Количество мероприятий в системе: {{ events_count }}</p>
+</div>
+
+<h2 class="mt-4 mb-3">По мероприятиям</h2>
+<div class="row">
+{% for item in statistics %}
+  <div class="col-md-4 mb-3">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="card-body">
+        <h5 class="card-title text-secondary">{{ item.title }}</h5>
+        <h2 class="display-5 text-primary fw-bold">{{ item.reg_count }}</h2>
+        <p class="card-text text-muted">активных регистраций</p>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="alert alert-info">Нет данных.</div></div>
+{% endfor %}
+</div>
+
+<h2 class="mt-4 mb-3">По участникам</h2>
+<div class="row">
+{% for item in by_user %}
+  <div class="col-md-4 mb-3">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="card-body">
+        <h5 class="card-title text-secondary">{{ item.name }}</h5>
+        <h3 class="text-success fw-bold">{{ item.reg_count }}</h3>
+        <p class="card-text text-muted">мероприятий посетит</p>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="alert alert-info">Нет данных.</div></div>
+{% endfor %}
+</div>
+
+<h2 class="mt-4 mb-3">Популярные мероприятия</h2>
+<p class="text-muted">Мероприятия с наибольшим количеством участников.</p>
+<div class="row">
+{% for item in popular %}
+  <div class="col-md-6 mb-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">{{ item.title }}</h5>
+        </div>
+        <span class="badge bg-primary fs-6">{{ item.reg_count }} заявок</span>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="alert alert-info">Пока нет популярных мероприятий.</div></div>
+{% endfor %}
+</div>
+{% endblock %}

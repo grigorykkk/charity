@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Главная — БлагоТвори{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm">
+  <div class="container-fluid py-3">
+    <h1 class="display-4 fw-bold text-success">БлагоТвори</h1>
+    <p class="col-md-8 fs-4">Платформа поиска и участия в благотворительных мероприятиях и волонтерских акциях.</p>
+    <hr class="my-4">
+    <p>Находите актуальные мероприятия, поддерживайте проверенные организации и становитесь участниками благотворительных инициатив.</p>
+    <a href="{% url 'events:list' %}" class="btn btn-primary btn-lg me-2">Смотреть мероприятия</a>
+    <a href="{% url 'events:create' %}" class="btn btn-success btn-lg me-2">+ Создать акцию</a>
+    <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary btn-lg">Список регистраций</a>
+  </div>
+</div>
+{% endblock %}

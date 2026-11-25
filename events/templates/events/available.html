@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Свободные мероприятия — БлагоТвори{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Поиск свободных мероприятий без записей на дату</h1>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <label for="date" class="col-form-label">Выбор даты:</label>
+    </div>
+    <div class="col-auto">
+        <input type="date" id="date" name="date" class="form-control" value="{{ event_date }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Показать</button>
+    </div>
+</form>
+
+{% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+{% elif event_date %}
+    <h3 class="mb-3">Свободные мероприятия на дату: {{ event_date }}</h3>
+    {% for event in events %}
+        {% include "events/includes/event_card.html" %}
+    {% empty %}
+        <div class="alert alert-info">На выбранную дату свободных мероприятий без участников нет.</div>
+    {% endfor %}
+{% endif %}
+
+<a href="{% url 'events:list' %}" class="btn btn-outline-secondary mt-3">&larr; к списку мероприятий</a>
+{% endblock %}

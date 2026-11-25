@@ -1,0 +1,13 @@
+body {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.max-w-600 {
+    max-width: 600px;
+}

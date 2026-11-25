@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if registration %}Регистрация №{{ registration.id }}{% else %}Регистрация не найдена{% endif %} — БлагоТвори{% endblock %}
+
+{% block content %}
+{% if registration %}
+<div class="card shadow-sm border-0 p-4">
+    <div class="card-body">
+        <h2 class="card-title mb-3">Регистрация №{{ registration.id }}</h2>
+        <p><strong>Мероприятие:</strong> {{ registration.event.title }}</p>
+        <p><strong>Участник:</strong> {{ registration.user.name }} ({{ registration.user.email }})</p>
+        <p><strong>Дата регистрации:</strong> {{ registration.registration_date }}</p>
+        <p><strong>Статус:</strong> {% include "registrations/includes/reg_status.html" with reg=registration %}</p>
+        <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary mt-3">&larr; к списку регистраций</a>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-danger">
+    <h3 class="alert-heading">Регистрация не найдена</h3>
+    <p>Регистрация с указанным идентификатором отсутствует.</p>
+</div>
+<a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary mt-3">&larr; к списку регистраций</a>
+{% endif %}
+{% endblock %}

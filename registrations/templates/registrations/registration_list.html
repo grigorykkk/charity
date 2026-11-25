@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Регистрации — БлагоТвори{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Регистрации участников</h1>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <label for="q" class="form-label">Мероприятие или участник</label>
+        <input type="search" id="q" name="q" class="form-control" value="{{ query }}">
+    </div>
+    <div class="col-auto">
+        <label for="status" class="form-label">Статус</label>
+        <select id="status" name="status" class="form-select">
+            <option value="all" {% if status == 'all' %}selected{% endif %}>Все</option>
+            {% for value, label in statuses %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label for="order" class="form-label">Сортировка</label>
+        <select id="order" name="order" class="form-select">
+            <option value="oldest" {% if order == 'oldest' %}selected{% endif %}>Сначала ранние</option>
+            <option value="newest" {% if order == 'newest' %}selected{% endif %}>Сначала поздние</option>
+            <option value="event" {% if order == 'event' %}selected{% endif %}>По мероприятию</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <label for="date" class="form-label">Дата регистрации</label>
+        <input type="date" id="date" name="date" class="form-control" value="{{ date_value }}">
+    </div>
+    <div class="col-auto align-self-end">
+        <button type="submit" class="btn btn-primary">Применить</button>
+        <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary">Сбросить</a>
+    </div>
+</form>
+
+{% if date_error %}
+    <p class="alert alert-warning">{{ date_error }}</p>
+{% endif %}
+<div class="list-group shadow-sm">
+{% for reg in registrations %}
+    <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+        <div>
+            <h5 class="mb-1">
+                <a href="{% url 'registrations:detail' reg.id %}" class="text-decoration-none">
+                    Регистрация №{{ reg.id }} — {{ reg.event.title }}
+                </a>
+            </h5>
+            <small class="text-muted">Участник: {{ reg.user.name }} | Дата регистрации: {{ reg.registration_date }}</small>
+        </div>
+        {% include "registrations/includes/reg_status.html" %}
+    </div>
+{% empty %}
+    <div class="list-group-item alert alert-info">Регистрации не найдены.</div>
+{% endfor %}
+</div>
+{% if page.has_other_pages %}
+<nav class="d-flex gap-3 align-items-center mt-4" aria-label="Страницы регистраций">
+    {% if page.has_previous %}
+        <a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.previous_page_number }}">Назад</a>
+    {% endif %}
+    <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}
+        <a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.next_page_number }}">Далее</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if event %}{{ event.title }}{% else %}Мероприятие не найдено{% endif %} — БлагоТвори{% endblock %}
+
+{% block content %}
+{% if event %}
+<div class="card shadow-sm border-0 p-4">
+    <div class="card-body">
+        <h1 class="card-title text-success mb-3">{{ event.title }}</h1>
+        <p class="lead">{{ event.description }}</p>
+        <hr>
+        <p><strong>ID:</strong> {{ event.id }}</p>
+        <p><strong>Организатор:</strong> {{ event.organization.name }}</p>
+        <p><strong>Дата проведения:</strong> {{ event.event_date }}</p>
+        <p><strong>Локация:</strong> {{ event.location }}</p>
+        <a href="{% url 'events:list' %}" class="btn btn-outline-secondary mt-3">&larr; к списку мероприятий</a>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-danger">
+    <h3 class="alert-heading">Мероприятие не найдено</h3>
+    <p>Мероприятие с указанным идентификатором отсутствует в базе данных.</p>
+</div>
+<a href="{% url 'events:list' %}" class="btn btn-outline-secondary mt-3">&larr; к списку мероприятий</a>
+{% endif %}
+{% endblock %}
