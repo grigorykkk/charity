@@ -2,43 +2,25 @@
 {% block title %}Регистрации — БлагоТвори{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Регистрации участников</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="mb-0">Регистрации участников</h1>
+    <a href="{% url 'registrations:create' %}" class="btn btn-success">Создать регистрацию</a>
+</div>
 
 <form method="get" class="row g-2 mb-4">
-    <div class="col-auto">
-        <label for="q" class="form-label">Мероприятие или участник</label>
-        <input type="search" id="q" name="q" class="form-control" value="{{ query }}">
-    </div>
-    <div class="col-auto">
-        <label for="status" class="form-label">Статус</label>
-        <select id="status" name="status" class="form-select">
-            <option value="all" {% if status == 'all' %}selected{% endif %}>Все</option>
-            {% for value, label in statuses %}
-                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-auto">
-        <label for="order" class="form-label">Сортировка</label>
-        <select id="order" name="order" class="form-select">
-            <option value="oldest" {% if order == 'oldest' %}selected{% endif %}>Сначала ранние</option>
-            <option value="newest" {% if order == 'newest' %}selected{% endif %}>Сначала поздние</option>
-            <option value="event" {% if order == 'event' %}selected{% endif %}>По мероприятию</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <label for="date" class="form-label">Дата регистрации</label>
-        <input type="date" id="date" name="date" class="form-control" value="{{ date_value }}">
-    </div>
+    {% for field in form %}
+        <div class="col-12 col-sm-6 col-lg-4">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
     <div class="col-auto align-self-end">
         <button type="submit" class="btn btn-primary">Применить</button>
         <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary">Сбросить</a>
     </div>
 </form>
 
-{% if date_error %}
-    <p class="alert alert-warning">{{ date_error }}</p>
-{% endif %}
 <div class="list-group shadow-sm">
 {% for reg in registrations %}
     <div class="list-group-item d-flex justify-content-between align-items-center p-3">

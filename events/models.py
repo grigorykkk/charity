@@ -31,6 +31,7 @@ class Event(models.Model):
     description = models.TextField('описание', blank=True)
     event_date = models.DateField('дата мероприятия')
     location = models.CharField('место проведения', max_length=200)
+    image = models.ImageField('фотография', upload_to='events/', blank=True)
 
     class Meta:
         verbose_name = 'мероприятие'

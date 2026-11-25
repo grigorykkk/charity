@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if registration %}Редактировать регистрацию{% else %}Создать регистрацию{% endif %} — БлагоТвори{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 p-4 max-w-600 mx-auto">
+    <div class="card-body">
+        <h1 class="h3 card-title text-success mb-4">
+            {% if registration %}Редактировать регистрацию №{{ registration.pk }}{% else %}Создать регистрацию{% endif %}
+        </h1>
+        <form method="post">
+            {% csrf_token %}
+            {% include "includes/form_fields.html" %}
+            <button type="submit" class="btn btn-success">Сохранить регистрацию</button>
+            {% if registration %}
+                <a href="{% url 'registrations:detail' registration.pk %}" class="btn btn-outline-secondary">Назад</a>
+            {% else %}
+                <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary">К списку</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

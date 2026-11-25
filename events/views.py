@@ -23,7 +23,7 @@ def event_list(request):
 
 
 def event_create(request):
-    form = EventForm(request.POST if request.method == 'POST' else None)
+    form = EventForm(request.POST, request.FILES) if request.method == 'POST' else EventForm()
     if request.method == 'POST' and form.is_valid():
         form.save()
         return redirect('events:list')

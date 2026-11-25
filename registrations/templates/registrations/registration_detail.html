@@ -10,7 +10,16 @@
         <p><strong>Участник:</strong> {{ registration.user.name }} ({{ registration.user.email }})</p>
         <p><strong>Дата регистрации:</strong> {{ registration.registration_date }}</p>
         <p><strong>Статус:</strong> {% include "registrations/includes/reg_status.html" with reg=registration %}</p>
-        <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary mt-3">&larr; к списку регистраций</a>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{% url 'registrations:registrations' %}" class="btn btn-outline-secondary">&larr; к списку регистраций</a>
+            <a href="{% url 'registrations:edit' registration.pk %}" class="btn btn-outline-primary">Редактировать</a>
+            {% if registration.status == 'active' %}
+                <form method="post" action="{% url 'registrations:cancel' registration.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">Отменить регистрацию</button>
+                </form>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% else %}

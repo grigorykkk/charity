@@ -1,5 +1,7 @@
 from django.contrib import admin
+from django.db import models
 
+from .forms import EventImageField
 from .models import Event, Organization
 
 
@@ -13,6 +15,7 @@ class OrganizationAdmin(admin.ModelAdmin):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.ImageField: {'form_class': EventImageField}}
     list_display = ('title', 'organization', 'event_date', 'location')
     list_display_links = ('title',)
     search_fields = ('title', 'location', 'organization__name')

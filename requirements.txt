@@ -2,3 +2,4 @@ Django>=4.2,<6.0
 pytest
 flake8
 django-debug-toolbar==4.4.6
+Pillow>=11,<13

@@ -1,52 +1,46 @@
-from datetime import date
-
 from django.core.paginator import Paginator
+from django.db import IntegrityError
 from django.db.models import Count, Q
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
 
 from events.models import Event
 
-from .models import Participant, Registration
+from .forms import RegistrationFilterForm, RegistrationForm, SORT_OPTIONS
+from .models import REGISTRATION_CONFLICT, Participant, Registration
 
 
 def registration_list(request):
-    status = request.GET.get('status', Registration.Status.ACTIVE)
-    query = request.GET.get('q', '').strip()
-    date_value = request.GET.get('date', '').strip()
-    date_error = ''
-    order = request.GET.get('order', 'oldest')
-    sort_fields = {
-        'oldest': 'registration_date',
-        'newest': '-registration_date',
-        'event': 'event__title',
-    }
-    if order not in sort_fields:
-        order = 'oldest'
-    if status not in ('all', *Registration.Status.values):
-        status = Registration.Status.ACTIVE
+    filters = request.GET.copy()
+    filters.setdefault('status', Registration.Status.ACTIVE)
+    filters.setdefault('order', 'oldest')
+    form = RegistrationFilterForm(filters)
+    form.is_valid()
+    data = form.cleaned_data
 
     registrations = Registration.objects.select_related('event', 'user')
+    status = data.get('status') or Registration.Status.ACTIVE
     if status != 'all':
         registrations = registrations.filter(status=status)
-    if query:
+    if query := data.get('q'):
         registrations = registrations.filter(
             Q(event__title__icontains=query) | Q(user__name__icontains=query)
         )
-    if date_value:
-        try:
-            selected_date = date.fromisoformat(date_value)
-        except ValueError:
-            date_error = 'Дата должна быть в формате ГГГГ-ММ-ДД.'
-        else:
-            registrations = registrations.for_date(selected_date)
-    registrations = registrations.order_by(sort_fields[order], 'pk')
+    if event := data.get('event'):
+        registrations = registrations.filter(event=event)
+    if user := data.get('user'):
+        registrations = registrations.filter(user=user)
+    if selected_date := data.get('date'):
+        registrations = registrations.for_date(selected_date)
+    order = data.get('order') or 'oldest'
+    registrations = registrations.order_by(SORT_OPTIONS[order][1], 'pk')
     page = Paginator(registrations, 10).get_page(request.GET.get('page'))
     params = request.GET.copy()
     params.pop('page', None)
     return render(request, 'registrations/registration_list.html', {
         'registrations': page, 'page': page, 'params': params.urlencode(),
-        'statuses': Registration.Status.choices, 'status': status,
-        'query': query, 'order': order, 'date_value': date_value, 'date_error': date_error,
+        'form': form,
     })
 
 
@@ -55,6 +49,36 @@ def registration_detail(request, reg_id):
         Registration.objects.select_related('event', 'user'), pk=reg_id,
     )
     return render(request, 'registrations/registration_detail.html', {'registration': registration})
+
+
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def registration_form(request, reg_id=None):
+    registration = get_object_or_404(Registration, pk=reg_id) if reg_id is not None else None
+    form = RegistrationForm(request.POST if request.method == 'POST' else None, instance=registration)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            if registration is None:
+                saved = form.save()
+            else:
+                saved = form.save(commit=False)
+                saved.save(update_fields=RegistrationForm.Meta.fields)
+        except IntegrityError:
+            if not form.conflicting_registrations().exists():
+                raise
+            form.add_error(None, REGISTRATION_CONFLICT)
+        else:
+            return redirect('registrations:detail', reg_id=saved.pk)
+    return render(request, 'registrations/registration_form.html', {
+        'form': form, 'registration': registration,
+    })
+
+
+@require_POST
+def registration_cancel(request, reg_id):
+    registration = get_object_or_404(Registration.objects.active(), pk=reg_id)
+    if not registration.cancel():
+        raise Http404('Активная регистрация не найдена.')
+    return redirect('registrations:detail', reg_id=registration.pk)
 
 
 def statistics(request):

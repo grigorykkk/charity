@@ -1,6 +1,9 @@
 from django.db import models
 
 
+REGISTRATION_CONFLICT = 'На выбранную дату у мероприятия уже есть активная регистрация.'
+
+
 class Participant(models.Model):
     name = models.CharField('имя', max_length=200)
     email = models.EmailField('электронная почта')
@@ -53,6 +56,20 @@ class Registration(models.Model):
         verbose_name = 'регистрация'
         verbose_name_plural = 'регистрации'
         ordering = ('registration_date', 'pk')
+        constraints = [
+            models.UniqueConstraint(
+                fields=('event', 'registration_date'),
+                condition=models.Q(status='active'),
+                name='unique_active_registration_per_event_date',
+                violation_error_message=REGISTRATION_CONFLICT,
+            ),
+        ]
+
+    def cancel(self):
+        updated = type(self).objects.active().filter(pk=self.pk).update(status=self.Status.CANCELLED)
+        if updated:
+            self.status = self.Status.CANCELLED
+        return bool(updated)
 
     def __str__(self):
         return f'{self.user} — {self.event}'

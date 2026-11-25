@@ -6,6 +6,11 @@
 <div class="card shadow-sm border-0 p-4">
     <div class="card-body">
         <h1 class="card-title text-success mb-3">{{ event.title }}</h1>
+        {% if event.image %}
+            <img src="{{ event.image.url }}" alt="{{ event.title }}" class="img-fluid rounded mb-3">
+        {% else %}
+            <p class="text-muted">Фотография не загружена.</p>
+        {% endif %}
         <p class="lead">{{ event.description }}</p>
         <hr>
         <p><strong>ID:</strong> {{ event.id }}</p>
