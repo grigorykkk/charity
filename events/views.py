@@ -52,7 +52,9 @@ def available_events(request):
             error = 'Дата должна быть в формате ГГГГ-ММ-ДД.'
         else:
             busy_events = Registration.objects.active().for_date(selected_date).values('event_id')
-            events = Event.objects.select_related('organization').exclude(pk__in=busy_events)
+            events = Event.objects.select_related('organization').filter(
+                event_date=selected_date,
+            ).exclude(pk__in=busy_events)
     return render(request, 'events/available.html', {
         'events': events, 'event_date': event_date, 'error': error,
     })

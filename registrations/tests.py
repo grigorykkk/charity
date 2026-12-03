@@ -50,13 +50,13 @@ class RegistrationTests(TestCase):
         self.assertEqual(response.context['page'].paginator.count, 11)
         self.assertContains(response, 'order=newest&amp;page=2')
 
-    def test_filter_form_validates_date_and_keeps_other_filters(self):
+    def test_filter_form_rejects_invalid_date(self):
         url = reverse('registrations:registrations')
         match = {'event': self.event.pk, 'user': self.participant.pk, 'date': self.day.isoformat()}
         self.assertEqual(self.client.get(url, match).context['page'].paginator.count, 1)
         other = Participant.objects.create(name='Иван', email='ivan@example.com')
         self.assertEqual(self.client.get(url, {**match, 'user': other.pk}).context['page'].paginator.count, 0)
-        response = self.client.get(url, {**match, 'date': 'bad', 'user': other.pk})
+        response = self.client.get(url, {**match, 'date': '2026-02-31'})
         self.assertContains(response, 'Дата должна быть в формате ГГГГ-ММ-ДД.')
         self.assertEqual(response.context['page'].paginator.count, 0)
 

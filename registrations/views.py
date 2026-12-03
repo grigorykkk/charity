@@ -16,10 +16,12 @@ def registration_list(request):
     filters.setdefault('status', Registration.Status.ACTIVE)
     filters.setdefault('order', 'oldest')
     form = RegistrationFilterForm(filters)
-    form.is_valid()
+    valid_filters = form.is_valid()
     data = form.cleaned_data
 
     registrations = Registration.objects.select_related('event', 'user')
+    if not valid_filters:
+        registrations = registrations.none()
     status = data.get('status') or Registration.Status.ACTIVE
     if status != 'all':
         registrations = registrations.filter(status=status)

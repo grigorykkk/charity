@@ -21,6 +21,9 @@
     </div>
 </form>
 
+{% if form.errors %}
+    <p class="alert alert-warning">Исправьте отмеченные поля и примените фильтры снова.</p>
+{% else %}
 <div class="list-group shadow-sm">
 {% for reg in registrations %}
     <div class="list-group-item d-flex justify-content-between align-items-center p-3">
@@ -48,5 +51,6 @@
         <a href="?{% if params %}{{ params }}&amp;{% endif %}page={{ page.next_page_number }}">Далее</a>
     {% endif %}
 </nav>
+{% endif %}
 {% endif %}
 {% endblock %}
